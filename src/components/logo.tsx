@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { LocalLink as Link } from "@/components/site/language";
 
 /** Red "PM" emblem from the brand logo + wordmark set in white so it reads on dark backgrounds. */
 export function Logo({ href = "/", suffix }: { href?: string; suffix?: string }) {

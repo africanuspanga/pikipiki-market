@@ -59,12 +59,12 @@ export async function getSpares(): Promise<Spare[]> {
   return soldLast((data ?? []) as Spare[]);
 }
 
-/** Hero slider photos uploaded in the admin (slot order), or [] to use the built-in one. */
+/** Optional hero background, or [] for a plain blue introduction. */
 export async function getHeroImages(): Promise<string[]> {
   const { data, error } = await createPublicClient()
     .from("site_settings")
     .select("key, value")
-    .in("key", [...HERO_KEYS]);
+    .in("key", [HERO_KEYS[0]]);
   if (error) console.error("getHeroImages", error.message);
   const rows = (data ?? []) as Pick<SiteSetting, "key" | "value">[];
   return HERO_KEYS.map((k) => rows.find((r) => r.key === k)?.value).filter((v): v is string => !!v);

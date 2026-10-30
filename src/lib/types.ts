@@ -72,7 +72,10 @@ export type Inquiry = {
   product?: { name: string; slug: string; images: { url: string; sort_order: number }[] } | null;
 };
 
+export type SparePhoto = { url: string; storage_path: string | null };
+
 export type Spare = {
+  photos?: SparePhoto[];
   id: string;
   name: string;
   category: string;

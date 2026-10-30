@@ -3,17 +3,17 @@
 /* Surface tokens: ink = background levels, bone = text, line = borders, mute = secondary text.
    The site is light by default; wrap a region in .theme-dark to flip it (hero, top bar, footer). */
 @theme {
-  --color-ink: #f5f3ee;
+  --color-ink: #f5f8ff;
   --color-ink-2: #ffffff;
-  --color-ink-3: #ece9e2;
-  --color-line: #e2ddd3;
-  --color-bone: #16161a;
-  --color-mute: #6b6b74;
-  --color-night: #0d0d10;
+  --color-ink-3: #eaf0fc;
+  --color-line: #d9e2f3;
+  --color-bone: #10234b;
+  --color-mute: #52617d;
+  --color-night: #081d48;
   --color-ignite: #e30d19;
   --color-ignite-2: #ff2d3a;
-  --color-savanna: #f5b301;
-  --color-royal: #1f3fd1;
+  --color-savanna: #dce8ff;
+  --color-royal: #123cb0;
 
   --font-display: var(--font-display-face), "Arial Narrow", sans-serif;
   --font-sans: var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
@@ -32,12 +32,12 @@
 }
 
 .theme-dark {
-  --color-ink: #0d0d10;
-  --color-ink-2: #16161a;
-  --color-ink-3: #202026;
-  --color-line: #2e2e36;
-  --color-bone: #f4f1ea;
-  --color-mute: #a1a1aa;
+  --color-ink: #081d48;
+  --color-ink-2: #10234b;
+  --color-ink-3: #173365;
+  --color-line: #29426c;
+  --color-bone: #ffffff;
+  --color-mute: #becbe2;
   color: var(--color-bone);
 }
 
@@ -106,8 +106,7 @@ body {
 .anim-glow { animation: glow-pulse 4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Slow marquees (brands, reviews) keep moving — the owner wants them scrolling on every phone. */
-  *:not(.marquee-track), *::before, *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
@@ -136,3 +135,8 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
+
+:focus-visible { outline: 3px solid var(--color-royal); outline-offset: 4px; }
+.theme-dark :focus-visible { outline-color: white; }
+.skip-link { position: fixed; top: -100px; left: 16px; z-index: 100; padding: 12px 20px; background: white; color: #123cb0; border-radius: 8px; }
+.skip-link:focus { top: 12px; }

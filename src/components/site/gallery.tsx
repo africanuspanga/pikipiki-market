@@ -1,21 +1,23 @@
 "use client";
 
+import { T, useLanguage } from "@/components/site/language";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { ProductImage } from "@/lib/types";
 
 export function Gallery({ images, name }: { images: ProductImage[]; name: string }) {
+  const { t } = useLanguage();
   const [active, setActive] = useState(0);
   const touchX = useRef<number | null>(null);
 
   if (!images.length) {
-    return <div className="grid aspect-[4/3] place-items-center rounded-3xl border border-line bg-ink-2 text-mute">No photos yet</div>;
+    return <div className="grid aspect-[4/3] place-items-center rounded-3xl border border-line bg-ink-2 text-mute"> <T>{"No photos yet"}</T> </div>;
   }
 
   const go = (d: number) => setActive((i) => (i + d + images.length) % images.length);
 
   return (
-    <div>
+    <div className="min-w-0">
       <div
         className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-line bg-ink-3 sm:aspect-[4/3]"
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
@@ -39,7 +41,7 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
           <Image
             key={img.id}
             src={img.url}
-            alt={`${name} — photo ${i + 1}`}
+            alt={`${name} — ${t("photo")} ${i + 1}`}
             fill
             priority={i === 0}
             sizes="(max-width: 1024px) 100vw, 60vw"
@@ -48,10 +50,10 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
         ))}
         {images.length > 1 && (
           <>
-            <button onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-ink/70 backdrop-blur hover:bg-ignite hover:text-white">
+            <button onClick={() => go(-1)} aria-label={t("Previous photo")} className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-ink/70 backdrop-blur hover:bg-ignite hover:text-white">
               ‹
             </button>
-            <button onClick={() => go(1)} aria-label="Next photo" className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-ink/70 backdrop-blur hover:bg-ignite hover:text-white">
+            <button onClick={() => go(1)} aria-label={t("Next photo")} className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-ink/70 backdrop-blur hover:bg-ignite hover:text-white">
               ›
             </button>
             <span className="absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1 text-xs font-bold backdrop-blur">
@@ -66,7 +68,8 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
             <button
               key={img.id}
               onClick={() => setActive(i)}
-              aria-label={`Show photo ${i + 1}`}
+              aria-label={`${t("Show photo")} ${i + 1}`}
+              aria-pressed={i === active}
               className={`relative h-20 w-24 shrink-0 overflow-hidden rounded-xl border-2 bg-ink-2 transition ${i === active ? "border-ignite" : "border-transparent opacity-60 hover:opacity-100"}`}
             >
               <Image src={img.url} alt="" fill sizes="96px" className="object-cover" />

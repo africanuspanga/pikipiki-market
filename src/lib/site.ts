@@ -2,8 +2,8 @@ export const SITE = {
   name: "PikiPiki Market",
   tagline: "Pikipiki bora, bei poa.",
   description:
-    "Tanzania's home of new and quality motorbikes — Honda, Yamaha, KTM, Ducati, TVS, Boxer, Haojue & Sinoray. Nationwide delivery, genuine papers, trusted service.",
-  location: "Dar es Salaam, Tanzania",
+    "New and used motorcycles, spare parts and accessories in Temeke, Dar es Salaam. We deliver to all regions of Tanzania and beyond Tanzania.",
+  location: "Dar es Salaam, Temeke, Kwa Azz Ally",
   /** Studio cut-out used in the hero. */
   heroImage: "/hero-bike.webp",
   whatsappIcon: "/whatsapp.png",

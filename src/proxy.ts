@@ -3,6 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /** Keeps the admin's Supabase session cookie fresh. */
 export async function proxy(request: NextRequest) {
+  if (!request.nextUrl.pathname.startsWith("/admin")) {
+    const url = request.nextUrl.clone();
+    const saved = request.cookies.get("language")?.value;
+    const locale = saved === "sw" ? "sw" : "en";
+    url.pathname = `/${locale}${url.pathname === "/" ? "" : url.pathname}`;
+    return NextResponse.redirect(url);
+  }
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -27,5 +34,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/", "/bikes/:path*", "/spares"],
 };

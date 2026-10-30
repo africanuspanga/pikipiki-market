@@ -5,31 +5,30 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/image-compress";
-import { SITE } from "@/lib/site";
 import { HERO_KEYS, type SiteSetting } from "@/lib/types";
 import { revalidateSite } from "@/app/admin/actions";
 
 const BUCKET = "product-images";
 
-/** Up to three hero photos; the homepage slides through the ones that are set, in slot order. */
+/** Optional low-opacity background behind the business introduction. */
 export function HeroImageManager({ settings }: { settings: SiteSetting[] }) {
   const [saved, setSaved] = useState(false);
-  const hasAny = settings.some((s) => s.value);
+  const hasAny = settings.some((s) => s.key === HERO_KEYS[0] && s.value);
 
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-line bg-ink-2 p-4 text-sm leading-relaxed text-mute">
         <p className="font-semibold text-bone">Tips for great hero photos</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Add up to <b className="text-bone">3 photos</b> — the homepage slides between them every 5 seconds.</li>
-          <li>Use bike cut-outs with a <b className="text-bone">transparent background</b> (PNG or WebP) so they blend into the dark hero.</li>
+          <li>Add one optional background photo. The homepage keeps the business message in front.</li>
+          <li>The photo appears at low opacity over the blue background so the text stays readable.</li>
           <li>Landscape works best — the bike side-on, filling the frame. Photos are resized and compressed automatically.</li>
-          {!hasAny && <li>Until you add one, the original bike photo is shown.</li>}
+          {!hasAny && <li>Without a photo, the homepage uses a clean blue background.</li>}
         </ul>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        {HERO_KEYS.map((key, i) => (
+      <div className="max-w-md">
+        {HERO_KEYS.slice(0, 1).map((key, i) => (
           <HeroSlot
             key={key}
             slot={i + 1}
@@ -123,15 +122,12 @@ function HeroSlot({
             sizes="(max-width: 768px) 100vw, 33vw"
             className="object-contain p-4 drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)]"
           />
-        ) : slot === 1 ? (
-          <Image src={SITE.heroImage} alt="Original hero photo" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain p-4 opacity-40" />
         ) : (
-          <span className="absolute inset-0 grid place-items-center text-sm font-semibold text-mute">Empty</span>
+          <span className="absolute inset-0 grid place-items-center text-sm font-semibold text-mute">Blue background · no photo</span>
         )}
         {busy === "upload" && <span className="absolute inset-0 grid place-items-center bg-ink/70 text-sm font-bold text-bone">Uploading…</span>}
         <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-3 py-1 text-xs font-semibold text-bone">
           Photo {slot}
-          {!current && slot === 1 ? " · original" : ""}
         </span>
       </div>
 

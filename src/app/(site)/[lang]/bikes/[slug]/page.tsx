@@ -1,5 +1,7 @@
+import { pageMetadata } from "@/lib/seo";
+import { T } from "@/components/site/language";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LocalLink as Link } from "@/components/site/language";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/lib/data";
 import { formatPrice, PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/lib/format";
@@ -14,33 +16,30 @@ import { SITE } from "@/lib/site";
 
 export const revalidate = 60;
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string; lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, lang } = await params;
   const p = await getProductBySlug(slug);
   if (!p) return { title: "Bike not found", robots: { index: false } };
   const title = `${p.name} — ${formatPrice(p.price)}`;
   const description =
-    p.short_description ??
-    p.description?.slice(0, 160) ??
+    (lang === "sw" ? `${p.name} inauzwa kwa ${formatPrice(p.price)}. PikiPiki Market, Temeke, Dar es Salaam. Usafirishaji mikoa yote na nje ya Tanzania.` : p.short_description ?? p.description?.slice(0, 160)) ??
     `${p.condition === "new" ? "Brand new" : "Used"} ${p.name} for sale in Tanzania at ${formatPrice(p.price)}. Genuine papers, nationwide delivery.`;
-  const url = `/bikes/${p.slug}`;
+  const path = `/bikes/${p.slug}`;
   const images = p.images.slice(0, 4).map((i) => ({ url: i.url, alt: p.name }));
   return {
-    title,
-    description,
-    alternates: { canonical: url },
+    ...pageMetadata(lang, path, title, description),
     // Without a photo, fall through to the site-wide share card.
     ...(images.length && {
-      openGraph: { title, description, url, type: "website", images },
+      openGraph: { ...pageMetadata(lang, path, title, description).openGraph, images },
       twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
     }),
   };
 }
 
 export default async function BikePage({ params }: Props) {
-  const { slug } = await params;
+  const { slug, lang } = await params;
   const p = await getProductBySlug(slug);
   if (!p) notFound();
 
@@ -70,7 +69,7 @@ export default async function BikePage({ params }: Props) {
     name: p.name,
     description: p.short_description ?? p.description ?? undefined,
     image: p.images.map((i) => i.url),
-    url: `${SITE.url}/bikes/${p.slug}`,
+    url: `${SITE.url}/${lang}/bikes/${p.slug}`,
     sku: p.id,
     category: p.category,
     color: p.color ?? undefined,
@@ -82,7 +81,7 @@ export default async function BikePage({ params }: Props) {
         price: p.price,
         priceCurrency: "TZS",
         availability: `https://schema.org/${AVAILABILITY[p.stock_status]}`,
-        url: `${SITE.url}/bikes/${p.slug}`,
+        url: `${SITE.url}/${lang}/bikes/${p.slug}`,
         seller: { "@id": `${SITE.url}/#business` },
       },
     }),
@@ -91,13 +90,15 @@ export default async function BikePage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
-      { "@type": "ListItem", position: 2, name: "Bikes", item: `${SITE.url}/bikes` },
-      { "@type": "ListItem", position: 3, name: p.name, item: `${SITE.url}/bikes/${p.slug}` },
+      { "@type": "ListItem", position: 1, name: lang === "sw" ? "Mwanzo" : "Home", item: `${SITE.url}/${lang}` },
+      { "@type": "ListItem", position: 2, name: lang === "sw" ? "Pikipiki" : "Bikes", item: `${SITE.url}/${lang}/bikes` },
+      { "@type": "ListItem", position: 3, name: p.name, item: `${SITE.url}/${lang}/bikes/${p.slug}` },
     ],
   };
   const sold = p.stock_status === "sold_out";
-  const waMsg = sold
+  const waMsg = lang === "sw"
+    ? (sold ? `Habari! Nimeona ${p.name} imeuzwa. Mna pikipiki kama hii?` : `Habari! Ningependa ${p.name} yenye bei ${formatPrice(p.price)}. Ipo?`)
+    : sold
     ? `Habari! I saw the ${p.name} is sold. Do you have a similar bike?`
     : `Habari! I'm interested in the ${p.name} listed at ${formatPrice(p.price)}. Is it available?`;
 
@@ -106,11 +107,11 @@ export default async function BikePage({ params }: Props) {
       <JsonLd data={productLd} />
       <JsonLd data={breadcrumbLd} />
       <nav className="mb-6 text-sm text-mute" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-bone">Home</Link> / <Link href="/bikes" className="hover:text-bone">Bikes</Link> /{" "}
+        <Link href="/" className="hover:text-bone"> <T>{"Home"}</T> </Link> / <Link href="/bikes" className="hover:text-bone"> <T>{"Bikes"}</T> </Link> /{" "}
         <span className="text-bone">{p.name}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Gallery images={p.images} name={p.name} />
 
         <div>
@@ -121,21 +122,19 @@ export default async function BikePage({ params }: Props) {
               </Link>
             )}
             <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-widest ${sold ? "bg-line text-mute" : "bg-ignite/15 text-ignite"}`}>
-              {STOCK_LABELS[p.stock_status]}
+              <T>{STOCK_LABELS[p.stock_status]}</T>
             </span>
           </div>
           <h1 className="mt-4 font-display text-5xl font-black uppercase leading-[0.9] sm:text-6xl">{p.name}</h1>
           {p.short_description && <p className="mt-4 text-lg text-bone/75">{p.short_description}</p>}
 
-          <div className="mt-6 flex items-end gap-3">
-            <p className="font-display text-5xl font-black text-ignite">{formatPrice(p.price)}</p>
+          <div className="mt-6 flex flex-wrap items-end gap-3">
+            <p className="font-display text-5xl font-black text-ignite"><T>{formatPrice(p.price)}</T></p>
             {p.old_price && p.old_price > p.price && <p className="pb-1.5 text-lg text-mute line-through">{formatPrice(p.old_price)}</p>}
           </div>
 
           {sold && (
-            <p className="mt-6 rounded-2xl border border-line bg-ink-2 px-5 py-4 text-sm text-bone/80">
-              This bike has been sold. Many of our bikes are one of a kind — message us and we&apos;ll find you something similar.
-            </p>
+            <p className="mt-6 rounded-2xl border border-line bg-ink-2 px-5 py-4 text-sm text-bone/80"> <T>{"This bike has been sold. Many of our bikes are one of a kind — message us and we'll find you something similar."}</T> </p>
           )}
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -145,13 +144,12 @@ export default async function BikePage({ params }: Props) {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-4 font-extrabold text-night transition hover:brightness-110"
             >
-              <WhatsAppGlyph className="h-5 w-5" /> {sold ? "Ask for a similar bike" : "Buy on WhatsApp"}
+              <WhatsAppGlyph className="h-5 w-5" /> <T>{sold ? "Ask for a similar bike" : "Buy on WhatsApp"}</T>
             </a>
             <a
               href={PHONE_TEL}
               className="inline-flex items-center justify-center rounded-full border border-line px-6 py-4 font-bold transition hover:border-bone"
-            >
-              Call {PHONE_DISPLAY}
+            > <T>{"Call"}</T> {PHONE_DISPLAY}
             </a>
           </div>
 
@@ -160,8 +158,8 @@ export default async function BikePage({ params }: Props) {
               .filter(([, v]) => v)
               .map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 px-5 py-3.5 text-sm">
-                  <dt className="text-mute">{k}</dt>
-                  <dd className="text-right font-semibold">{v}</dd>
+                  <dt className="text-mute"><T>{k}</T></dt>
+                  <dd className="text-right font-semibold"><T>{v!}</T></dd>
                 </div>
               ))}
           </dl>
@@ -180,7 +178,7 @@ export default async function BikePage({ params }: Props) {
 
       {video && (
         <section className="mt-16">
-          <h2 className="font-display text-3xl font-black uppercase">Watch it in action</h2>
+          <h2 className="font-display text-3xl font-black uppercase"> <T>{"Watch it in action"}</T> </h2>
           <div
             className={`mt-6 overflow-hidden rounded-3xl border border-line bg-black ${
               video.vertical ? "mx-auto aspect-[9/16] max-w-sm" : "aspect-video max-w-4xl"
@@ -198,10 +196,10 @@ export default async function BikePage({ params }: Props) {
         </section>
       )}
 
-      <div className="mt-16 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+      <div className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         {p.description ? (
           <section>
-            <h2 className="font-display text-3xl font-black uppercase">About this bike</h2>
+            <h2 className="font-display text-3xl font-black uppercase"> <T>{"About this bike"}</T> </h2>
             <div className="mt-4 whitespace-pre-line leading-relaxed text-bone/75">{p.description}</div>
           </section>
         ) : (
@@ -212,7 +210,7 @@ export default async function BikePage({ params }: Props) {
 
       {related.length > 0 && (
         <section className="mt-24">
-          <h2 className="font-display text-4xl font-black uppercase">You may also like</h2>
+          <h2 className="font-display text-4xl font-black uppercase"> <T>{"You may also like"}</T> </h2>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => (
               <ProductCard key={r.id} product={r} />

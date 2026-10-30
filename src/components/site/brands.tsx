@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { T } from "./language";
+import { LocalLink as Link } from "@/components/site/language";
 import Image from "next/image";
 import { BRAND_LOGOS } from "@/lib/site";
 import type { Brand } from "@/lib/types";
@@ -52,7 +53,7 @@ export function BrandGrid({ brands, counts }: { brands: Brand[]; counts: Record<
               <BrandMark brand={b} className="h-12 max-w-[85%] transition duration-300 group-hover:scale-110 sm:h-16" />
             </div>
             <div className="flex items-end justify-between gap-2 border-t border-black/10 pt-3">
-              <span className="truncate text-xs text-black/55">{b.tagline}</span>
+              <span className="truncate text-xs text-black/55">{b.tagline && <T>{b.tagline}</T>}</span>
               <span className="shrink-0 rounded-full bg-night px-2.5 py-1 text-[11px] font-bold text-white">
                 {counts[b.id] ?? 0}
               </span>
@@ -78,9 +79,9 @@ export function SectionHeading({
       <div>
         <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-ignite">
           <span className="h-px w-8 bg-ignite" />
-          {eyebrow}
+          <T>{eyebrow}</T>
         </p>
-        <h2 className="mt-3 font-display text-5xl font-black uppercase leading-[0.9] sm:text-6xl lg:text-7xl">{title}</h2>
+        <h2 className="mt-3 font-display text-5xl font-black uppercase leading-[0.9] sm:text-6xl lg:text-7xl"><T>{title}</T></h2>
       </div>
       {action}
     </div>

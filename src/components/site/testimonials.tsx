@@ -1,3 +1,4 @@
+import { T } from "@/components/site/language";
 import { GoogleG, Stars } from "@/components/icons";
 import type { Testimonial } from "@/lib/types";
 import { SectionHeading } from "./brands";
@@ -23,7 +24,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                   <span className="font-display text-3xl font-black leading-none">{avg.toFixed(1)}</span>
                   <Stars rating={Math.round(avg * 2) / 2} />
                 </div>
-                <p className="mt-1 text-xs text-mute">Based on {items.length}+ Google reviews</p>
+                <p className="mt-1 text-xs text-mute"> <T>{"Based on"}</T> {items.length} <T>{"customer reviews"}</T> </p>
               </div>
             </div>
           }

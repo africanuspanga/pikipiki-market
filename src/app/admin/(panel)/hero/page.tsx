@@ -9,7 +9,7 @@ export default async function HeroAdminPage() {
 
   return (
     <>
-      <PageHeader title="Hero" subtitle="Up to 3 motorbike photos that slide at the top of the homepage" />
+      <PageHeader title="Hero" subtitle="Optional subtle background photo behind the homepage business message" />
       <HeroImageManager settings={(data ?? []) as SiteSetting[]} />
     </>
   );

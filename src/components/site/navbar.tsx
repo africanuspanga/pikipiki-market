@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocalLink as Link, LanguageToggle, T, useLanguage } from "./language";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { whatsappLink, PHONE_DISPLAY, PHONE_TEL } from "@/lib/format";
@@ -18,7 +18,8 @@ const LINKS = [
 const TEL = PHONE_TEL;
 
 export function Navbar() {
-  const pathname = usePathname();
+  const { t } = useLanguage();
+  const pathname = usePathname().replace(/^\/(en|sw)(?=\/|$)/, "") || "/";
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -40,11 +41,12 @@ export function Navbar() {
       >
         <nav className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20">
           <Logo />
+          <div className="ml-auto mr-3 lg:order-last lg:ml-4 lg:mr-0"><LanguageToggle /></div>
           <ul className="hidden items-center gap-6 whitespace-nowrap text-sm font-medium text-bone/80 lg:flex xl:gap-8">
             {LINKS.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="transition-colors hover:text-ignite">
-                  {l.label}
+                  <T>{l.label}</T>
                 </Link>
               </li>
             ))}
@@ -59,16 +61,14 @@ export function Navbar() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-ignite px-5 py-2.5 text-sm font-bold text-white transition hover:bg-ignite-2"
             >
-              <WhatsAppGlyph className="h-4 w-4" /> Chat with us
-            </a>
+              <WhatsAppGlyph className="h-4 w-4" /> <T>{"Chat with us"}</T> </a>
           </div>
           <a
             href={TEL}
             className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-2 text-xs font-bold lg:hidden"
             aria-label={`Call ${PHONE_DISPLAY}`}
           >
-            <Icon d={ICONS.phone} className="h-4 w-4 text-ignite" /> Call us
-          </a>
+            <Icon d={ICONS.phone} className="h-4 w-4 text-ignite" /> <T>{"Call us"}</T> </a>
         </nav>
       </header>
       <MobileDock />
@@ -95,7 +95,8 @@ const DOCK: DockItem[] = [
 
 /** Floating bottom tab bar for phones — black pill, active tab in a red gradient tile. */
 function MobileDock() {
-  const pathname = usePathname();
+  const { t } = useLanguage();
+  const pathname = usePathname().replace(/^\/(en|sw)(?=\/|$)/, "") || "/";
   const [section, setSection] = useState("home");
 
   // On the homepage, highlight the tab for whichever section is on screen.
@@ -127,7 +128,7 @@ function MobileDock() {
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("Main")}
       className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
     >
       <ul className="mx-auto flex max-w-sm items-center justify-between rounded-[1.75rem] bg-night p-2 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/15">
@@ -137,7 +138,7 @@ function MobileDock() {
             <li key={item.key} className="flex-1">
               <Link
                 href={item.href}
-                aria-label={item.label}
+                aria-label={t(item.label)}
                 aria-current={on ? "page" : undefined}
                 className={`relative mx-auto flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl transition-all duration-300 ${
                   on
@@ -146,7 +147,7 @@ function MobileDock() {
                 }`}
               >
                 <Icon d={item.icon} className="h-[22px] w-[22px]" filled={on} />
-                <span className={`text-[10px] font-bold ${on ? "" : "sr-only"}`}>{item.label}</span>
+                <span className={`text-[10px] font-bold ${on ? "" : "sr-only"}`}><T>{item.label}</T></span>
                 {on && <span className="absolute bottom-1 h-[3px] w-5 rounded-full bg-white/90" />}
               </Link>
             </li>

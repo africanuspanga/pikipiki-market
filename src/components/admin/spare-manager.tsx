@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { sparePhotos } from "@/lib/spare-photos";
 import { compressImage } from "@/lib/image-compress";
 import { formatPrice, soldLast } from "@/lib/format";
 import { SPARE_CATEGORIES, type Spare } from "@/lib/types";
@@ -25,7 +26,8 @@ export function SpareManager({ items }: { items: Spare[] }) {
 
   async function update(id: string, patch: Partial<Spare>) {
     setBusy(id);
-    await createClient().from("spares").update(patch).eq("id", id);
+    const { error } = await createClient().from("spares").update(patch).eq("id", id);
+    if (error) { alert(error.message); setBusy(null); return; }
     await refresh();
     setBusy(null);
   }
@@ -34,8 +36,10 @@ export function SpareManager({ items }: { items: Spare[] }) {
     if (!confirm(`Delete "${s.name}"? This cannot be undone.`)) return;
     setBusy(s.id);
     const supabase = createClient();
-    if (s.storage_path) await supabase.storage.from(BUCKET).remove([s.storage_path]);
-    await supabase.from("spares").delete().eq("id", s.id);
+    const { error } = await supabase.from("spares").delete().eq("id", s.id);
+    if (error) { alert(error.message); setBusy(null); return; }
+    const paths = sparePhotos(s).flatMap((photo) => photo.storage_path ? [photo.storage_path] : []);
+    if (paths.length) await supabase.storage.from(BUCKET).remove(paths);
     await refresh();
     setBusy(null);
   }
@@ -105,37 +109,41 @@ export function SpareManager({ items }: { items: Spare[] }) {
 function SpareForm({ spare, onDone }: { spare: Spare | null; onDone: (saved: boolean) => void }) {
   const supabase = createClient();
   const [id] = useState(() => spare?.id ?? crypto.randomUUID());
-  const [photo, setPhoto] = useState<Photo | null>(spare?.image_url ? { url: spare.image_url, storage_path: spare.storage_path } : null);
+  const [photos, setPhotos] = useState<Photo[]>(spare ? sparePhotos(spare) : []);
   const [uploaded, setUploaded] = useState<string[]>([]); // paths uploaded in this session
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  async function pick(file: File) {
+  async function pick(files: File[]) {
+    if (files.length + photos.length > 5) { setError("Choose up to 5 photos in total."); return; }
     setUploading(true);
     setError(null);
-    const blob = await compressImage(file);
-    const ext = blob.type === "image/webp" ? "webp" : file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `spares/${id}/${crypto.randomUUID()}.${ext}`;
-    const { error: upError } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
-    if (upError) {
-      setError(`Photo upload failed: ${upError.message}`);
-    } else {
-      setPhoto({ url: supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, storage_path: path });
-      setUploaded((u) => [...u, path]);
-    }
-    setUploading(false);
+    try {
+      for (const file of files) {
+        if (!file.type.startsWith("image/")) throw new Error("Please select image files only.");
+        const blob = await compressImage(file);
+        const ext = blob.type === "image/webp" ? "webp" : file.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = `spares/${id}/${crypto.randomUUID()}.${ext}`;
+        const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
+        if (error) throw error;
+        setPhotos((items) => [...items, { url: supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, storage_path: path }]);
+        setUploaded((items) => [...items, path]);
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Photo upload failed. Please try again.");
+    } finally { setUploading(false); }
   }
 
-  // Remove photos uploaded in this session that won't be kept.
-  async function cleanup(keep: string | null) {
-    const stale = uploaded.filter((p) => p !== keep);
+  async function cleanup(keep: string[]) {
+    const old = spare ? sparePhotos(spare).flatMap((p) => p.storage_path ? [p.storage_path] : []) : [];
+    const stale = [...new Set([...uploaded, ...old])].filter((p) => !keep.includes(p));
     if (stale.length) await supabase.storage.from(BUCKET).remove(stale);
   }
 
   async function cancel() {
-    await cleanup(spare?.storage_path ?? null);
+    await cleanup(spare ? sparePhotos(spare).flatMap((p) => p.storage_path ? [p.storage_path] : []) : []);
     onDone(false);
   }
 
@@ -159,8 +167,9 @@ function SpareForm({ spare, onDone }: { spare: Spare | null; onDone: (saved: boo
       old_price: num("old_price"),
       fits: str("fits"),
       description: str("description"),
-      image_url: photo?.url ?? null,
-      storage_path: photo?.storage_path ?? null,
+      image_url: photos[0]?.url ?? null,
+      storage_path: photos[0]?.storage_path ?? null,
+      photos,
       stock_status: f.get("sold") === "on" ? "sold_out" : "in_stock",
       is_published: f.get("is_published") === "on",
     };
@@ -171,49 +180,32 @@ function SpareForm({ spare, onDone }: { spare: Spare | null; onDone: (saved: boo
       setSaving(false);
       return;
     }
-    await cleanup(record.storage_path);
-    // The old photo was replaced or removed.
-    if (spare?.storage_path && spare.storage_path !== record.storage_path) {
-      await supabase.storage.from(BUCKET).remove([spare.storage_path]);
-    }
+    await cleanup(photos.flatMap((p) => p.storage_path ? [p.storage_path] : []));
     onDone(true);
   }
 
   return (
     <form onSubmit={save} className="mb-6 grid gap-4 rounded-2xl border border-ignite/50 bg-ink-2 p-4 sm:grid-cols-[200px_1fr] sm:p-6">
       <div>
-        <span className="label">Photo</span>
-        <button
-          type="button"
-          onClick={() => fileInput.current?.click()}
-          className="relative flex aspect-square w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 border-dashed border-line bg-ink-3 text-mute transition hover:border-ignite hover:text-ignite"
-        >
-          {photo ? (
-            <Image src={photo.url} alt="" fill sizes="200px" className="object-contain p-1" />
-          ) : (
-            <>
-              <span className="text-3xl leading-none">+</span>
-              <span className="text-xs font-semibold">Add photo</span>
-            </>
-          )}
-          {uploading && <span className="absolute inset-0 grid place-items-center bg-ink/70 text-xs font-bold text-bone">Uploading…</span>}
+        <span className="label">Photos ({photos.length}/5)</span>
+        <p className="mb-3 text-xs text-mute">The first photo is the cover. Add up to 5 photos.</p>
+        <div className="grid grid-cols-2 gap-2">
+          {photos.map((photo, index) => <div key={photo.url} className="overflow-hidden rounded-xl border border-line">
+            <div className="relative aspect-square"><Image src={photo.url} alt={`Photo ${index + 1}`} fill sizes="100px" className="object-contain" /></div>
+            <div className="space-y-1 p-2 text-xs">
+              <button type="button" disabled={uploading || saving || index === 0} onClick={() => setPhotos([photo, ...photos.filter((p) => p !== photo)])} className="block font-bold text-royal disabled:text-mute">{index === 0 ? "Cover photo" : "Make cover"}</button>
+              <button type="button" disabled={uploading || saving} onClick={() => setPhotos(photos.filter((p) => p !== photo))} className="text-red-600">Remove photo</button>
+            </div>
+          </div>)}
+        </div>
+        <button type="button" disabled={uploading || saving || photos.length >= 5} onClick={() => fileInput.current?.click()} className="mt-3 w-full rounded-xl border-2 border-dashed border-line p-4 text-sm font-bold disabled:opacity-50">
+          {uploading ? "Uploading…" : "+ Add photos"}
         </button>
-        {photo && (
-          <button type="button" onClick={() => setPhoto(null)} className="mt-2 text-xs font-semibold text-red-600 hover:underline">
-            Remove photo
-          </button>
-        )}
-        <input
-          ref={fileInput}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) pick(file);
-            e.target.value = "";
-          }}
-        />
+        <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          if (files.length) void pick(files);
+          event.target.value = "";
+        }} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -257,7 +249,7 @@ function SpareForm({ spare, onDone }: { spare: Spare | null; onDone: (saved: boo
         {error && <p className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-600 sm:col-span-2">{error}</p>}
 
         <div className="flex gap-2 sm:col-span-2">
-          <button type="button" onClick={cancel} className="rounded-full border border-line px-5 py-3 font-bold">
+          <button type="button" disabled={saving || uploading} onClick={cancel} className="rounded-full border border-line px-5 py-3 font-bold">
             Cancel
           </button>
           <button disabled={saving || uploading} className="flex-1 rounded-full bg-ignite py-3 font-extrabold uppercase text-white transition hover:bg-ignite-2 disabled:opacity-60">
