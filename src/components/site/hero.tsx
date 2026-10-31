@@ -6,8 +6,8 @@ import { ArrowRight, WhatsAppGlyph } from "@/components/icons";
 export function Hero({ images, available, sold }: { images: string[]; available: number; sold: number }) {
   return (
     <section className="theme-dark relative isolate overflow-hidden bg-[#171b22] pt-24 text-center sm:pt-32">
-      <Image src={images[0] || "/hero-bike.webp"} alt="" fill preload sizes="100vw" className="pointer-events-none -z-20 object-cover object-center" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/60 to-[#111820]/95" />
+      <Image src={images[0] || "/hero-dar-es-salaam.webp"} alt="" fill preload sizes="100vw" className="pointer-events-none -z-20 object-cover object-center" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-black/55 to-[#111820]/90" />
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6 sm:pb-14 lg:pt-20">
         <p className="flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-white/85"><span className="h-2 w-2 bg-ignite" /><T>Your motorcycle marketplace</T></p>
         <h1 className="mx-auto mt-6 max-w-5xl font-display text-[clamp(3.2rem,7.5vw,7rem)] font-black uppercase leading-[0.98] tracking-tight text-white">
