@@ -21,3 +21,6 @@ next-env.d.ts
 npm-debug.log*
 yarn-debug.log*
 .vercel
+
+# Android deliverables and local build tools
+/artifacts/

@@ -36,3 +36,11 @@ Secrets live in `.env.local` (git-ignored — never commit it).
 ## Validation
 - `npm run build`
 - `node --experimental-strip-types --test tests/catalog.test.mjs`
+
+## Android app
+
+The Expo/React Native app lives in `mobile/`. It uses the same live storefront and server-protected admin area, with native Android navigation and file sharing. Customers do not need an account. See `mobile/README.md` for Expo Go, local APK builds and device checks.
+
+Release signing credentials are stored only in the ignored `mobile/.signing/` directory. Keep a secure backup for future updates. Standalone APKs are written to the ignored `artifacts/` directory; no cloud source upload is required.
+
+The homepage Android download serves `public/downloads/pikipiki-market-1.0.0.apk` directly. When releasing a new APK, copy the signed artifact into `public/downloads`, update its checksum and the version/size/link in `src/components/site/app-download.tsx`. Never publish the signing key.

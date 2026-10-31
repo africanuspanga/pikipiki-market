@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "PikiPiki Market",
+    "slug": "pikipiki-market",
+    "owner": "driftmark",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "scheme": "pikipikimarket",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.pikipikimarket.app"
+    },
+    "android": {
+      "package": "com.pikipikimarket.app",
+      "versionCode": 1,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#123cb0"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#123cb0"
+        }
+      ],
+      "expo-sharing",
+      "expo-font",
+      "./plugins/with-local-signing.cjs"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "694f0d09-733c-4c1b-b8e3-65d9ba337e7f"
+      }
+    }
+  }
+}

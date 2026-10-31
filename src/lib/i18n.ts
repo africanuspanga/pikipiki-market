@@ -6,6 +6,12 @@ export function localizedPath(locale: Locale, path: string) {
 }
 export function translate(locale: Locale, text: string): string { return locale === "sw" ? sw[text] ?? text : text; }
 const sw: Record<string, string> = {
+  "PikiPiki Market on Android": "PikiPiki Market kwenye Android",
+  "Your next bike. On your phone.": "Pikipiki yako ijayo. Kwenye simu yako.",
+  "Browse motorcycles, compare prices and find spare parts in English or Kiswahili. No account needed to browse.": "Tazama pikipiki, linganisha bei na tafuta vipuri kwa Kiingereza au Kiswahili. Huhitaji akaunti kutazama bidhaa.",
+  "Download for Android": "Pakua kwa Android",
+  "Android 7.0+ · 51 MB · Version 1.0.0": "Android 7.0+ · MB 51 · Toleo 1.0.0",
+  "Open the downloaded APK to install. Internet connection required.": "Fungua faili la APK ulilopakua ili kusakinisha. Muunganisho wa intaneti unahitajika.",
   "Built for daily hustle": "Kwa shughuli za kila siku", "Tough on every road": "Imara kila barabara", "The power of dreams": "Nguvu ya ndoto", "Reliable & fuel-smart": "Imara na matumizi nafuu ya mafuta", "Ready to race": "Tayari kwa mbio", "Revs your heart": "Inasisimua moyo", "Italian performance": "Ubora wa Kiitaliano", "Strong & affordable": "Imara kwa bei nafuu", "Zero fuel, all ride": "Endesha bila petroli", "Enjoy like Rider": "Furahia kuendesha",
   "Main": "Urambazaji mkuu", "Thank you! 🙌": "Asante! 🙌", "Chat on WhatsApp": "Wasiliana kupitia WhatsApp", "Ask on WhatsApp": "Ulizia WhatsApp", "Bike model": "Aina ya pikipiki", "Name": "Jina", "Phone": "Simu", "Location": "Mahali", "Note": "Maelezo", "Hello PikiPiki Market! I'd like to order a spare part.": "Habari PikiPiki Market! Ningependa kuagiza kipuri.",
   "Home": "Mwanzo", "Bikes": "Pikipiki", "Brands": "Chapa", "Why us": "Kwa nini sisi", "Shop all": "Tazama zote", "Shop": "Duka", "Spares": "Vipuri",

@@ -1,0 +1,16 @@
+**/node_modules
+**/.expo
+**/.next
+**/dist
+**/android
+**/ios
+**/.env
+**/.env.*
+**/*.jks
+**/*.keystore
+**/credentials.json
+**/.vercel
+artifacts
+.git
+
+**/.signing

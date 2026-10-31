@@ -2,6 +2,7 @@ import { pageMetadata } from "@/lib/seo";
 import { T } from "@/components/site/language";
 import { LocalLink as Link } from "@/components/site/language";
 import { getBrands, getHeroImages, getProducts, getSpares, getTestimonials } from "@/lib/data";
+import { AppDownload } from "@/components/site/app-download";
 import { Hero } from "@/components/site/hero";
 import { BrandGrid, BrandMarquee, SectionHeading } from "@/components/site/brands";
 import { ProductCard } from "@/components/site/product-card";
@@ -68,6 +69,7 @@ export default async function HomePage() {
       <WhyUs />
       <Testimonials items={testimonials} />
       <HowItWorks />
+      <AppDownload />
       <CtaBanner />
     </>
   );
