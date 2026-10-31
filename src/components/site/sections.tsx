@@ -182,8 +182,19 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-mute sm:px-6">
-          © {new Date().getFullYear()} {SITE.name} <T>{". All brand names are trademarks of their respective owners."}</T> </p>
+        <div className="mx-auto max-w-7xl space-y-2 px-4 py-6 text-xs text-mute sm:px-6">
+          <p>© {new Date().getFullYear()} {SITE.name} <T>{". All brand names are trademarks of their respective owners."}</T></p>
+          <p>
+            <a
+              href="https://www.driftmark.co.tz/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 transition hover:text-ignite focus-visible:text-ignite"
+            >
+              Driftmark
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
