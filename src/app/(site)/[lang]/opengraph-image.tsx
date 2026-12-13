@@ -8,6 +8,12 @@ export const alt = `${SITE.name} — Motorbikes for sale in Tanzania`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Generate the share card once per language at build time. Without this the
+// PNG was re-rendered (Satori + resvg, CPU-heavy) on every crawler/share hit.
+export function generateStaticParams() {
+  return [{ lang: "en" }, { lang: "sw" }];
+}
+
 const [bike, mark] = await Promise.all([
   readFile(join(process.cwd(), "assets/og/hero-bike.png"), "base64"),
   readFile(join(process.cwd(), "public/logo-mark.png"), "base64"),

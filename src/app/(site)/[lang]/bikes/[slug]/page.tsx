@@ -14,7 +14,13 @@ import { Check, WhatsAppGlyph } from "@/components/icons";
 import { JsonLd } from "@/components/site/json-ld";
 import { SITE } from "@/lib/site";
 
-export const revalidate = 60;
+// Fallback only: admin saves call revalidateSite() for instant updates.
+export const revalidate = 600;
+// Render each bike on its first visit, then serve it from cache (refreshed
+// every 10 min). Without this the page was server-rendered on every request.
+export function generateStaticParams() {
+  return [];
+}
 
 type Props = { params: Promise<{ slug: string; lang: string }> };
 

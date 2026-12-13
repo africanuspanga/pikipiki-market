@@ -4,11 +4,16 @@ import { matchesPrice } from "@/lib/catalog";
 import type { Spare } from "@/lib/types";
 import { SparesGrid } from "./spares";
 import { T, useLanguage } from "./language";
+import { UrlFilterSync } from "./url-filter-sync";
 
 type Filters = { q: string; min: string; max: string; status: string };
-export function SpareBrowser({ spares, initial }: { spares: Spare[]; initial: Filters }) {
+const EMPTY: Filters = { q: "", min: "", max: "", status: "" };
+export function SpareBrowser({ spares, initial = EMPTY }: { spares: Spare[]; initial?: Filters }) {
   const { t } = useLanguage();
   const [filters, setFilters] = useState(initial);
+  // The page is static (cached); URL filters are applied in the browser.
+  const syncFromUrl = (params: URLSearchParams) =>
+    setFilters(Object.fromEntries(Object.keys(EMPTY).map((k) => [k, params.get(k) ?? ""])) as Filters);
   const { q, min, max, status } = filters;
   const set = (patch: Partial<Filters>) => {
     const next = { ...filters, ...patch };
@@ -18,6 +23,7 @@ export function SpareBrowser({ spares, initial }: { spares: Spare[]; initial: Fi
   };
   const list = spares.filter((s) => matchesPrice(s.price, min, max) && (!status || s.stock_status === status) && `${s.name} ${s.fits ?? ""} ${t(s.category)}`.toLowerCase().includes(q.trim().toLowerCase()));
   return <>
+    <UrlFilterSync onChange={syncFromUrl} />
     <div className="mb-6 rounded-2xl border border-line bg-white p-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <label className="col-span-2 text-xs font-bold lg:col-span-1"><T>Spares</T><input className="field mt-1" type="search" placeholder={t("Search spares…")} value={q} onChange={(e) => set({ q: e.target.value })} /></label>

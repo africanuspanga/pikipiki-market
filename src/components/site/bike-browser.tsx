@@ -1,5 +1,6 @@
 "use client";
 import { T, useLanguage } from "./language";
+import { UrlFilterSync } from "./url-filter-sync";
 
 import { useMemo, useState } from "react";
 import { matchesPrice, isAvailable } from "@/lib/catalog";
@@ -8,19 +9,24 @@ import { CATEGORIES, type Brand, type ProductWithRelations } from "@/lib/types";
 import { ProductCard } from "./product-card";
 
 type Filters = { brand: string; category: string; condition: string; q: string; status: string; min: string; max: string };
+const EMPTY: Filters = { brand: "", category: "", condition: "", q: "", status: "", min: "", max: "" };
 type Sort = "featured" | "price-asc" | "price-desc" | "newest";
 
 export function BikeBrowser({
   products,
   brands,
-  initial,
+  initial = EMPTY,
 }: {
   products: ProductWithRelations[];
   brands: Brand[];
-  initial: Filters;
+  initial?: Filters;
 }) {
   const { t } = useLanguage();
   const [f, setF] = useState<Filters>(initial);
+  // The page is static (cached); URL filters are applied in the browser.
+  const syncFromUrl = (params: URLSearchParams) =>
+    setF(Object.fromEntries(Object.keys(EMPTY).map((k) => [k, params.get(k) ?? ""])) as Filters);
+
   const [sort, setSort] = useState<Sort>("featured");
 
   const set = (k: keyof Filters, v: string) => {
@@ -51,6 +57,7 @@ export function BikeBrowser({
 
   return (
     <>
+      <UrlFilterSync onChange={syncFromUrl} />
       <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold text-royal"><span>{products.filter((p) => isAvailable(p.stock_status)).length} <T>Available motorcycles</T></span><span>{products.filter((p) => p.stock_status === "sold_out").length} <T>Motorcycles sold</T></span></div>
       <div className="top-16 z-20 -mx-4 mt-8 border-y border-line bg-ink/90 px-4 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-2xl sm:border lg:top-20">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-[2fr_1fr_1fr_1fr_1fr]">

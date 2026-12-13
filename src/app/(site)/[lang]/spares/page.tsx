@@ -7,15 +7,17 @@ import { SpareBrowser } from "@/components/site/spare-browser";
 import { SpareOrderForm } from "@/components/site/spare-order-form";
 import { WhatsAppGlyph } from "@/components/icons";
 
-export const revalidate = 60;
+// Fallback only: admin saves call revalidateSite() for instant updates.
+export const revalidate = 600;
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   return pageMetadata(lang, "/spares", lang === "sw" ? "Vipuri na vifaa vya pikipiki" : "Motorcycle spares & accessories", lang === "sw" ? "Nunua vipuri, matairi, breki, kofia ngumu na vifaa vya pikipiki Temeke, Dar es Salaam. Tazama picha na chagua kwa bei." : "Shop motorcycle spares, tyres, brakes, helmets and accessories in Temeke, Dar es Salaam. View photos and filter by price.");
 }
 
-export default async function SparesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [spares, query] = await Promise.all([getSpares(), searchParams]);
-  const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
+// No searchParams here: reading them made this page render on every request.
+// SpareBrowser applies URL filters in the browser, so the page stays cached.
+export default async function SparesPage() {
+  const spares = await getSpares();
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6 lg:pt-36">
@@ -37,7 +39,7 @@ export default async function SparesPage({ searchParams }: { searchParams: Promi
           <WhatsAppGlyph className="h-5 w-5" /> <T>{"Ask for a part"}</T> </a>
       </div>
       <div className="mt-10">
-        <SpareBrowser spares={spares} initial={{ q: one(query.q), min: one(query.min), max: one(query.max), status: one(query.status) }} />
+        <SpareBrowser spares={spares} />
       </div>
       <div className="mx-auto mt-16 max-w-2xl">
         <SpareOrderForm spares={spares} />

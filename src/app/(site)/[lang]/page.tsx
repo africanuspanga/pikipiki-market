@@ -11,7 +11,8 @@ import { SparesSection } from "@/components/site/spares";
 import { Testimonials } from "@/components/site/testimonials";
 import { ArrowRight } from "@/components/icons";
 
-export const revalidate = 60;
+// Fallback only: admin saves call revalidateSite() for instant updates.
+export const revalidate = 600;
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   return pageMetadata(lang, "", lang === "sw" ? "PikiPiki Market — Pikipiki mpya na zilizotumika Tanzania" : "PikiPiki Market — New & used motorcycles for sale in Tanzania", lang === "sw" ? "Tunauza pikipiki aina zote, mpya na zilizotumika, vipuri na vifaa. Temeke, Kwa Azz Ally, Dar es Salaam. Tunasafirisha mikoa yote na nje ya Tanzania." : "Buy new and used motorcycles, spares and accessories at PikiPiki Market in Temeke, Kwa Azz Ally, Dar es Salaam. Delivery across Tanzania and beyond.");
